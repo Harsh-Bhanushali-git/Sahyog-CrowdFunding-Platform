@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Browse Campaigns - FoodAid{% endblock %}
+{% block title %}Browse Campaigns - Sahyog{% endblock %}
 
 {% block content %}
 <div class="row mb-4">
@@ -9,8 +9,8 @@
         <p class="lead">Discover food aid projects that need your support.</p>
     </div>
     <div class="col-md-4 text-md-end">
-        {% if current_user.is_authenticated %}
-        <a href="{{ url_for('create_campaign') }}" class="btn btn-primary">Start a Campaign</a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'campaigns:create' %}" class="btn btn-primary">Start a Campaign</a>
         {% endif %}
     </div>
 </div>
@@ -18,7 +18,7 @@
 <!-- Filters -->
 <div class="card mb-4">
     <div class="card-body">
-        <form method="GET" action="{{ url_for('campaigns') }}" class="row g-3">
+        <form method="GET" action="{% url 'campaigns:list' %}" class="row g-3">
             <div class="col-md-5">
                 <label for="category" class="form-label">Category</label>
                 <select name="category" id="category" class="form-select">
@@ -44,9 +44,9 @@
 </div>
 
 <!-- Campaign Listings -->
-{% if campaigns.items %}
+{% if campaigns %}
 <div class="row">
-    {% for campaign in campaigns.items %}
+    {% for campaign in campaigns %}
     <div class="col-md-6 col-lg-4 mb-4">
         <div class="card h-100">
             <div class="card-body">
@@ -63,12 +63,12 @@
                          aria-valuenow="{{ campaign.progress() }}" aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
                 <div class="d-flex justify-content-between small mb-3">
-                    <span>${{ "%.2f"|format(campaign.current_amount) }} raised</span>
-                    <span>{{ campaign.progress() }}% of ${{ "%.2f"|format(campaign.goal_amount) }}</span>
+                    <span>₹{{ "%.2f"|format(campaign.current_amount) }} raised</span>
+                    <span>{{ campaign.progress() }}% of ₹{{ "%.2f"|format(campaign.goal_amount) }}</span>
                 </div>
                 
                 <div class="text-center">
-                    <a href="{{ url_for('campaign_detail', id=campaign.id) }}" class="btn btn-primary">View Campaign</a>
+                    <a href="{% url 'campaigns:detail' campaign.id %}" class="btn btn-primary">View Campaign</a>
                 </div>
             </div>
             <div class="card-footer text-muted">
@@ -85,9 +85,9 @@
 <!-- Pagination -->
 <nav aria-label="Campaign pagination">
     <ul class="pagination justify-content-center">
-        {% if campaigns.has_prev %}
+        {% if campaigns.has_previous %}
         <li class="page-item">
-            <a class="page-link" href="{{ url_for('campaigns', page=campaigns.prev_num, category=current_category, sort=current_sort) }}">Previous</a>
+            <a class="page-link" href="{% url 'campaigns:list' %}?page={{ campaigns.previous_page_number }}&category={{ current_category }}&sort={{ current_sort }}">Previous</a>
         </li>
         {% else %}
         <li class="page-item disabled">
@@ -95,27 +95,45 @@
         </li>
         {% endif %}
         
-        {% for page_num in campaigns.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
-            {% if page_num %}
-                {% if page_num == campaigns.page %}
-                <li class="page-item active">
-                    <a class="page-link" href="{{ url_for('campaigns', page=page_num, category=current_category, sort=current_sort) }}">{{ page_num }}</a>
+        {% if campaigns.paginator.num_pages <= 10 %}
+            {% for i in campaigns.paginator.page_range %}
+                <li class="page-item {% if campaigns.number == i %}active{% endif %}">
+                    <a class="page-link" href="{% url 'campaigns:list' %}?page={{ i }}&category={{ current_category }}&sort={{ current_sort }}">{{ i }}</a>
                 </li>
-                {% else %}
+            {% endfor %}
+        {% else %}
+            {% if campaigns.number > 4 %}
                 <li class="page-item">
-                    <a class="page-link" href="{{ url_for('campaigns', page=page_num, category=current_category, sort=current_sort) }}">{{ page_num }}</a>
+                    <a class="page-link" href="{% url 'campaigns:list' %}?page=1&category={{ current_category }}&sort={{ current_sort }}">1</a>
                 </li>
+                {% if campaigns.number > 5 %}
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#">...</a>
+                    </li>
                 {% endif %}
-            {% else %}
+            {% endif %}
+            
+            {% for i in campaigns.paginator.page_range %}
+                {% if i >= campaigns.number|add:"-2" and i <= campaigns.number|add:"2" %}
+                    <li class="page-item {% if campaigns.number == i %}active{% endif %}">
+                        <a class="page-link" href="{% url 'campaigns:list' %}?page={{ i }}&category={{ current_category }}&sort={{ current_sort }}">{{ i }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if campaigns.number < campaigns.paginator.num_pages|add:"-3" %}
                 <li class="page-item disabled">
                     <a class="page-link" href="#">...</a>
                 </li>
+                <li class="page-item">
+                    <a class="page-link" href="{% url 'campaigns:list' %}?page={{ campaigns.paginator.num_pages }}&category={{ current_category }}&sort={{ current_sort }}">{{ campaigns.paginator.num_pages }}</a>
+                </li>
             {% endif %}
-        {% endfor %}
+        {% endif %}
         
         {% if campaigns.has_next %}
         <li class="page-item">
-            <a class="page-link" href="{{ url_for('campaigns', page=campaigns.next_num, category=current_category, sort=current_sort) }}">Next</a>
+            <a class="page-link" href="{% url 'campaigns:list' %}?page={{ campaigns.next_page_number }}&category={{ current_category }}&sort={{ current_sort }}">Next</a>
         </li>
         {% else %}
         <li class="page-item disabled">
@@ -130,9 +148,9 @@
     <h4>No campaigns found</h4>
     <p>No campaigns match your current filters. Try different filters or create your own campaign.</p>
     <div class="mt-3">
-        <a href="{{ url_for('campaigns') }}" class="btn btn-outline-primary me-2">Reset Filters</a>
-        {% if current_user.is_authenticated %}
-        <a href="{{ url_for('create_campaign') }}" class="btn btn-primary">Start a Campaign</a>
+        <a href="{% url 'campaigns:list' %}" class="btn btn-outline-primary me-2">Reset Filters</a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'campaigns:create' %}" class="btn btn-primary">Start a Campaign</a>
         {% endif %}
     </div>
 </div>
