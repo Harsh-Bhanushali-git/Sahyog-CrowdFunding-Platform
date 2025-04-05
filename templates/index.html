@@ -36,11 +36,11 @@
                     <h1 class="display-4 hero-title">Sahyog - Feed the Future</h1>
                     <p class="lead">Support food aid projects that make a difference in communities.</p>
                     <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
-                        <a href="{{ url_for('campaigns') }}" class="btn btn-primary btn-lg px-4 me-md-2">Explore Campaigns</a>
-                        {% if current_user.is_authenticated %}
-                        <a href="{{ url_for('create_campaign') }}" class="btn btn-outline-primary btn-lg px-4">Start a Campaign</a>
+                        <a href="{% url 'campaigns:list' %}" class="btn btn-primary btn-lg px-4 me-md-2">Explore Campaigns</a>
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'campaigns:create' %}" class="btn btn-outline-primary btn-lg px-4">Start a Campaign</a>
                         {% else %}
-                        <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-lg px-4">Join Now</a>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary btn-lg px-4">Join Now</a>
                         {% endif %}
                     </div>
                 </div>
@@ -60,28 +60,28 @@
             <div class="card h-100">
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-3">
-                        <span class="badge bg-{{ 'success' if campaign.category == 'community' else 'info' if campaign.category == 'children' else 'warning' if campaign.category == 'emergency' else 'secondary' }} me-2">{{ campaign.category|capitalize }}</span>
-                        <small class="text-muted">{{ campaign.days_remaining() }} days left</small>
+                        <span class="badge bg-{% if campaign.category == 'community' %}success{% elif campaign.category == 'children' %}info{% elif campaign.category == 'emergency' %}warning{% else %}secondary{% endif %} me-2">{{ campaign.category|title }}</span>
+                        <small class="text-muted">{{ campaign.days_remaining }} days left</small>
                     </div>
                     <h5 class="card-title">{{ campaign.title }}</h5>
                     <p class="card-text">{{ campaign.short_description }}</p>
                     
                     <!-- Progress bar -->
                     <div class="progress mb-3" style="height: 10px;">
-                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ campaign.progress() }}%;" 
-                             aria-valuenow="{{ campaign.progress() }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ campaign.progress }}%;" 
+                             aria-valuenow="{{ campaign.progress }}" aria-valuemin="0" aria-valuemax="100"></div>
                     </div>
                     <div class="d-flex justify-content-between small mb-3">
-                        <span>₹{{ "%.2f"|format(campaign.current_amount) }} raised</span>
-                        <span>{{ campaign.progress() }}% of ₹{{ "%.2f"|format(campaign.goal_amount) }}</span>
+                        <span>₹{{ campaign.current_amount|floatformat:2 }} raised</span>
+                        <span>{{ campaign.progress }}% of ₹{{ campaign.goal_amount|floatformat:2 }}</span>
                     </div>
                     
                     <div class="text-center">
-                        <a href="{{ url_for('campaign_detail', id=campaign.id) }}" class="btn btn-primary">View Campaign</a>
+                        <a href="{% url 'campaigns:detail' campaign.id %}" class="btn btn-primary">View Campaign</a>
                     </div>
                 </div>
                 <div class="card-footer text-muted">
-                    <small>By {{ campaign.user.username }} | {{ campaign.donor_count() }} donors</small>
+                    <small>By {{ campaign.user.username }} | {{ campaign.donor_count }} donors</small>
                 </div>
             </div>
         </div>
@@ -90,16 +90,16 @@
     {% else %}
     <div class="alert alert-info text-center">
         <p>No campaigns available yet. Be the first to create one!</p>
-        {% if current_user.is_authenticated %}
-        <a href="{{ url_for('create_campaign') }}" class="btn btn-primary mt-2">Start a Campaign</a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'campaigns:create' %}" class="btn btn-primary mt-2">Start a Campaign</a>
         {% else %}
-        <a href="{{ url_for('register') }}" class="btn btn-primary mt-2">Sign Up to Create a Campaign</a>
+        <a href="{% url 'accounts:register' %}" class="btn btn-primary mt-2">Sign Up to Create a Campaign</a>
         {% endif %}
     </div>
     {% endif %}
     
     <div class="text-center mt-4">
-        <a href="{{ url_for('campaigns') }}" class="btn btn-outline-primary">View All Campaigns</a>
+        <a href="{% url 'campaigns:list' %}" class="btn btn-outline-primary">View All Campaigns</a>
     </div>
 </div>
 
@@ -113,28 +113,28 @@
             <div class="card h-100 border-warning">
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-3">
-                        <span class="badge bg-{{ 'success' if campaign.category == 'community' else 'info' if campaign.category == 'children' else 'warning' if campaign.category == 'emergency' else 'secondary' }} me-2">{{ campaign.category|capitalize }}</span>
-                        <small class="text-danger">{{ campaign.days_remaining() }} days left</small>
+                        <span class="badge bg-{% if campaign.category == 'community' %}success{% elif campaign.category == 'children' %}info{% elif campaign.category == 'emergency' %}warning{% else %}secondary{% endif %} me-2">{{ campaign.category|title }}</span>
+                        <small class="text-danger">{{ campaign.days_remaining }} days left</small>
                     </div>
                     <h5 class="card-title">{{ campaign.title }}</h5>
                     <p class="card-text">{{ campaign.short_description }}</p>
                     
                     <!-- Progress bar -->
                     <div class="progress mb-3" style="height: 10px;">
-                        <div class="progress-bar bg-warning" role="progressbar" style="width: {{ campaign.progress() }}%;" 
-                             aria-valuenow="{{ campaign.progress() }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        <div class="progress-bar bg-warning" role="progressbar" style="width: {{ campaign.progress }}%;" 
+                             aria-valuenow="{{ campaign.progress }}" aria-valuemin="0" aria-valuemax="100"></div>
                     </div>
                     <div class="d-flex justify-content-between small mb-3">
-                        <span>₹{{ "%.2f"|format(campaign.current_amount) }} raised</span>
-                        <span>{{ campaign.progress() }}% of ₹{{ "%.2f"|format(campaign.goal_amount) }}</span>
+                        <span>₹{{ campaign.current_amount|floatformat:2 }} raised</span>
+                        <span>{{ campaign.progress }}% of ₹{{ campaign.goal_amount|floatformat:2 }}</span>
                     </div>
                     
                     <div class="text-center">
-                        <a href="{{ url_for('campaign_detail', id=campaign.id) }}" class="btn btn-warning">Help Fund</a>
+                        <a href="{% url 'campaigns:detail' campaign.id %}" class="btn btn-warning">Help Fund</a>
                     </div>
                 </div>
                 <div class="card-footer text-muted">
-                    <small>₹{{ "%.2f"|format(campaign.goal_amount - campaign.current_amount) }} still needed</small>
+                    <small>₹{{ campaign.goal_amount|add:"-"|add:campaign.current_amount|floatformat:2 }} still needed</small>
                 </div>
             </div>
         </div>
@@ -208,10 +208,10 @@
 <div class="text-center my-5">
     <h2 class="mb-3">Ready to Make a Difference?</h2>
     <p class="lead mb-4">Join our community of changemakers fighting hunger around the world.</p>
-    {% if current_user.is_authenticated %}
-    <a href="{{ url_for('create_campaign') }}" class="btn btn-primary btn-lg">Start Your Campaign</a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'campaigns:create' %}" class="btn btn-primary btn-lg">Start Your Campaign</a>
     {% else %}
-    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Join Now</a>
+    <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">Join Now</a>
     {% endif %}
 </div>
 {% endblock %}

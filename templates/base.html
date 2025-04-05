@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
 <head>
@@ -9,7 +10,7 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
     <!-- Google Fonts - Adding Indian fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -23,7 +24,7 @@
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
         <div class="container">
-            <a class="navbar-brand" href="{{ url_for('index') }}">
+            <a class="navbar-brand" href="{% url 'index' %}">
                 <i class="fas fa-seedling me-2"></i>Sahyog
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,46 +33,45 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item">
-                        <a class="nav-link {% if request.path == url_for('index') %}active{% endif %}" href="{{ url_for('index') }}">Home</a>
+                        <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'index' %}">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {% if request.path == url_for('campaigns') %}active{% endif %}" href="{{ url_for('campaigns') }}">Campaigns</a>
+                        <a class="nav-link {% if '/campaigns/' in request.path %}active{% endif %}" href="{% url 'campaigns:list' %}">Campaigns</a>
                     </li>
-                    {% if current_user.is_authenticated %}
+                    {% if user.is_authenticated %}
                     <li class="nav-item">
-                        <a class="nav-link {% if request.path == url_for('create_campaign') %}active{% endif %}" href="{{ url_for('create_campaign') }}">Start a Campaign</a>
+                        <a class="nav-link {% if '/campaigns/create/' in request.path %}active{% endif %}" href="{% url 'campaigns:create' %}">Start a Campaign</a>
                     </li>
                     {% endif %}
-                    {% if current_user.is_authenticated and current_user.is_admin %}
+                    {% if user.is_authenticated and user.is_admin %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             Admin
                         </a>
                         <ul class="dropdown-menu" aria-labelledby="adminDropdown">
-                            <li><a class="dropdown-item" href="{{ url_for('admin_dashboard') }}">Dashboard</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('admin_campaigns') }}">Manage Campaigns</a></li>
+                            <li><a class="dropdown-item" href="{% url 'campaigns:admin_list' %}">Manage Campaigns</a></li>
                         </ul>
                     </li>
                     {% endif %}
                 </ul>
                 <ul class="navbar-nav">
-                    {% if current_user.is_authenticated %}
+                    {% if user.is_authenticated %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-user me-1"></i> {{ current_user.username }}
+                            <i class="fas fa-user me-1"></i> {{ user.username }}
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                            <li><a class="dropdown-item" href="{{ url_for('profile') }}">My Profile</a></li>
+                            <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">My Profile</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="{{ url_for('logout') }}">Logout</a></li>
+                            <li><a class="dropdown-item" href="{% url 'accounts:logout' %}">Logout</a></li>
                         </ul>
                     </li>
                     {% else %}
                     <li class="nav-item">
-                        <a class="nav-link {% if request.path == url_for('login') %}active{% endif %}" href="{{ url_for('login') }}">Login</a>
+                        <a class="nav-link {% if '/accounts/login/' in request.path %}active{% endif %}" href="{% url 'accounts:login' %}">Login</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {% if request.path == url_for('register') %}active{% endif %}" href="{{ url_for('register') }}">Register</a>
+                        <a class="nav-link {% if '/accounts/register/' in request.path %}active{% endif %}" href="{% url 'accounts:register' %}">Register</a>
                     </li>
                     {% endif %}
                 </ul>
@@ -79,18 +79,16 @@
         </div>
     </nav>
 
-    <!-- Flash Messages -->
+    <!-- Django Messages -->
     <div class="container mb-4">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
     </div>
 
     <!-- Main Content -->
@@ -109,9 +107,9 @@
                 <div class="col-md-4 mb-3">
                     <h5>Quick Links</h5>
                     <ul class="list-unstyled">
-                        <li><a href="{{ url_for('index') }}" class="text-decoration-none">Home</a></li>
-                        <li><a href="{{ url_for('campaigns') }}" class="text-decoration-none">Browse Campaigns</a></li>
-                        <li><a href="{{ url_for('create_campaign') }}" class="text-decoration-none">Start a Campaign</a></li>
+                        <li><a href="{% url 'index' %}" class="text-decoration-none">Home</a></li>
+                        <li><a href="{% url 'campaigns:list' %}" class="text-decoration-none">Browse Campaigns</a></li>
+                        <li><a href="{% url 'campaigns:create' %}" class="text-decoration-none">Start a Campaign</a></li>
                     </ul>
                 </div>
                 <div class="col-md-4 mb-3">
@@ -137,7 +135,7 @@
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Custom JavaScript -->
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{% static 'js/main.js' %}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>
