@@ -24,7 +24,7 @@
                 <select name="category" id="category" class="form-select">
                     <option value="">All Categories</option>
                     {% for category in categories %}
-                    <option value="{{ category }}" {% if current_category == category %}selected{% endif %}>{{ category|capitalize }}</option>
+                    <option value="{{ category }}" {% if current_category == category %}selected{% endif %}>{{ category|title }}</option>
                     {% endfor %}
                 </select>
             </div>
@@ -51,20 +51,20 @@
         <div class="card h-100">
             <div class="card-body">
                 <div class="d-flex align-items-center mb-3">
-                    <span class="badge bg-{{ 'success' if campaign.category == 'community' else 'info' if campaign.category == 'children' else 'warning' if campaign.category == 'emergency' else 'secondary' }} me-2">{{ campaign.category|capitalize }}</span>
-                    <small class="text-muted">{{ campaign.days_remaining() }} days left</small>
+                    <span class="badge bg-{{ 'success' if campaign.category == 'community' else 'info' if campaign.category == 'children' else 'warning' if campaign.category == 'emergency' else 'secondary' }} me-2">{{ campaign.category|title }}</span>
+                    <small class="text-muted">{{ campaign.days_remaining }} days left</small>
                 </div>
                 <h5 class="card-title">{{ campaign.title }}</h5>
                 <p class="card-text">{{ campaign.short_description }}</p>
                 
                 <!-- Progress bar -->
                 <div class="progress mb-3" style="height: 10px;">
-                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ campaign.progress() }}%;" 
-                         aria-valuenow="{{ campaign.progress() }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ campaign.progress }}%;" 
+                         aria-valuenow="{{ campaign.progress }}" aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
                 <div class="d-flex justify-content-between small mb-3">
-                    <span>₹{{ "%.2f"|format(campaign.current_amount) }} raised</span>
-                    <span>{{ campaign.progress() }}% of ₹{{ "%.2f"|format(campaign.goal_amount) }}</span>
+                    <span>₹{{ campaign.current_amount|floatformat:2 }} raised</span>
+                    <span>{{ campaign.progress }}% of ₹{{ campaign.goal_amount|floatformat:2 }}</span>
                 </div>
                 
                 <div class="text-center">
@@ -74,7 +74,7 @@
             <div class="card-footer text-muted">
                 <div class="d-flex justify-content-between">
                     <small>Location: {{ campaign.location }}</small>
-                    <small>{{ campaign.donor_count() }} donors</small>
+                    <small>{{ campaign.donor_count }} donors</small>
                 </div>
             </div>
         </div>
