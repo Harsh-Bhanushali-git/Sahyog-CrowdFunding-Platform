@@ -10,8 +10,10 @@ def login_view(request):
         return redirect('index')
     
     if request.method == 'POST':
+        print("Received POST request to login_view")
         form = LoginForm(request.POST)
         if form.is_valid():
+            print("Login form is valid")
             email = form.cleaned_data['email']
             password = form.cleaned_data['password']
             remember = form.cleaned_data['remember_me']
@@ -19,18 +21,26 @@ def login_view(request):
             # Try to find the user by email
             try:
                 user_by_email = User.objects.get(email=email)
+                print(f"Found user with email: {email}, username: {user_by_email.username}")
                 user = authenticate(request, username=user_by_email.username, password=password)
                 
                 if user is not None:
+                    print("User authenticated successfully")
                     login(request, user)
                     if not remember:
                         request.session.set_expiry(0)
                     next_page = request.GET.get('next', 'index')
+                    print(f"Redirecting to: {next_page}")
                     return redirect(next_page)
                 else:
+                    print("Authentication failed for user")
                     form.add_error(None, 'Invalid email or password')
             except User.DoesNotExist:
+                print(f"No user found with email: {email}")
                 form.add_error(None, 'No account found with this email')
+        else:
+            print("Login form validation errors:", form.errors)
+            print("Login form non-field errors:", form.non_field_errors())
     else:
         form = LoginForm()
     
