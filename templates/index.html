@@ -5,23 +5,84 @@
 {% block extra_css %}
 <style>
     .hero-section {
-        background-color: rgba(33, 37, 41, 0.8);
+        background: linear-gradient(135deg, rgba(33, 37, 41, 0.95) 0%, rgba(29, 45, 68, 0.95) 100%);
         padding: 80px 0;
         margin-bottom: 3rem;
         border-radius: 0.5rem;
         position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%231e3c72' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+        opacity: 0.5;
+        z-index: 0;
     }
     
     .hero-content {
-        padding: 2rem;
+        position: relative;
+        z-index: 1;
+        padding: 2.5rem;
         border-radius: 0.5rem;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        background: rgba(0, 0, 0, 0.2);
+        backdrop-filter: blur(5px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
         border: 1px solid rgba(255, 255, 255, 0.1);
+        animation: fadeIn 1s ease-out;
     }
     
     .hero-title {
-        color: #0d6efd;
+        color: #fff;
         font-weight: bold;
+        position: relative;
+        display: inline-block;
+        margin-bottom: 1rem;
+    }
+    
+    .hero-title::after {
+        content: '';
+        position: absolute;
+        width: 80px;
+        height: 3px;
+        background-color: #0d6efd;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 3px;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .btn-hero {
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-hero::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+    
+    .btn-hero:hover::after {
+        transform: translateX(0);
     }
 </style>
 {% endblock %}
@@ -36,11 +97,11 @@
                     <h1 class="display-4 hero-title">Sahyog - Feed the Future</h1>
                     <p class="lead">Support food aid projects that make a difference in communities.</p>
                     <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
-                        <a href="{% url 'campaigns:list' %}" class="btn btn-primary btn-lg px-4 me-md-2">Explore Campaigns</a>
+                        <a href="{% url 'campaigns:list' %}" class="btn btn-primary btn-lg px-4 me-md-2 btn-hero shadow">Explore Campaigns</a>
                         {% if user.is_authenticated %}
-                        <a href="{% url 'campaigns:create' %}" class="btn btn-outline-primary btn-lg px-4">Start a Campaign</a>
+                        <a href="{% url 'campaigns:create' %}" class="btn btn-outline-light btn-lg px-4 btn-hero shadow">Start a Campaign</a>
                         {% else %}
-                        <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary btn-lg px-4">Join Now</a>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-outline-light btn-lg px-4 btn-hero shadow">Join Now</a>
                         {% endif %}
                     </div>
                 </div>
@@ -144,7 +205,7 @@
 {% endif %}
 
 <!-- How It Works Section -->
-<div class="my-5">
+<div class="my-5 how-it-works">
     <h2 class="mb-4 text-center">How It Works</h2>
     <div class="row text-center">
         <div class="col-md-4 mb-4">
@@ -205,13 +266,15 @@
 </div>
 
 <!-- Get Involved CTA -->
-<div class="text-center my-5">
-    <h2 class="mb-3">Ready to Make a Difference?</h2>
-    <p class="lead mb-4">Join our community of changemakers fighting hunger around the world.</p>
-    {% if user.is_authenticated %}
-    <a href="{% url 'campaigns:create' %}" class="btn btn-primary btn-lg">Start Your Campaign</a>
-    {% else %}
-    <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">Join Now</a>
-    {% endif %}
+<div class="text-center my-5 py-5 px-3 rounded-3" style="background: linear-gradient(135deg, rgba(13, 110, 253, 0.05) 0%, rgba(13, 110, 253, 0.15) 100%);">
+    <div class="container">
+        <h2 class="mb-3">Ready to Make a Difference?</h2>
+        <p class="lead mb-4">Join our community of changemakers fighting hunger around the world.</p>
+        {% if user.is_authenticated %}
+        <a href="{% url 'campaigns:create' %}" class="btn btn-primary btn-lg px-4 shadow-sm btn-hero">Start Your Campaign</a>
+        {% else %}
+        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg px-4 shadow-sm btn-hero">Join Now</a>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}
