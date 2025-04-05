@@ -12,34 +12,34 @@
             <div class="card-body">
                 <h4 class="mb-3">Campaign: {{ campaign.title }}</h4>
                 
-                <form method="POST" action="{{ url_for('add_update', id=campaign.id) }}">
-                    {{ form.hidden_tag() }}
+                <form method="POST" action="{% url 'campaigns:add_update' campaign_id=campaign.id %}">
+                    {% csrf_token %}
                     
                     <div class="mb-3">
-                        {{ form.title.label(class="form-label") }}
+                        <label for="{{ form.title.id_for_label }}" class="form-label">{{ form.title.label }}</label>
                         {% if form.title.errors %}
-                            {{ form.title(class="form-control is-invalid") }}
+                            {{ form.title|add_class:"form-control is-invalid" }}
                             <div class="invalid-feedback">
                                 {% for error in form.title.errors %}
                                     {{ error }}
                                 {% endfor %}
                             </div>
                         {% else %}
-                            {{ form.title(class="form-control") }}
+                            {{ form.title|add_class:"form-control" }}
                         {% endif %}
                     </div>
                     
                     <div class="mb-3">
-                        {{ form.content.label(class="form-label") }}
+                        <label for="{{ form.content.id_for_label }}" class="form-label">{{ form.content.label }}</label>
                         {% if form.content.errors %}
-                            {{ form.content(class="form-control is-invalid", rows=10) }}
+                            {{ form.content|add_class:"form-control is-invalid"|attr:"rows:10" }}
                             <div class="invalid-feedback">
                                 {% for error in form.content.errors %}
                                     {{ error }}
                                 {% endfor %}
                             </div>
                         {% else %}
-                            {{ form.content(class="form-control", rows=10) }}
+                            {{ form.content|add_class:"form-control"|attr:"rows:10" }}
                         {% endif %}
                         <div class="form-text">
                             Share progress, milestones, or important information about how the funds are being used.
@@ -47,8 +47,8 @@
                     </div>
                     
                     <div class="d-flex justify-content-between">
-                        <a href="{{ url_for('campaign_detail', id=campaign.id) }}" class="btn btn-secondary">Cancel</a>
-                        {{ form.submit(class="btn btn-primary") }}
+                        <a href="{% url 'campaigns:detail' campaign_id=campaign.id %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Add Update</button>
                     </div>
                 </form>
             </div>

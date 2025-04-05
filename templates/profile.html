@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ current_user.username }}'s Profile - FoodAid{% endblock %}
+{% block title %}{{ user.username }}'s Profile - Sahyog{% endblock %}
 
 {% block content %}
 <div class="row">
@@ -13,20 +13,20 @@
             <div class="card-body">
                 <div class="text-center mb-3">
                     <i class="fas fa-user-circle fa-5x text-secondary"></i>
-                    <h4 class="mt-2">{{ current_user.get_full_name() }}</h4>
-                    <p class="text-muted">@{{ current_user.username }}</p>
+                    <h4 class="mt-2">{{ user.get_full_name }}</h4>
+                    <p class="text-muted">@{{ user.username }}</p>
                 </div>
                 
                 <div class="mb-3">
-                    <p><i class="fas fa-envelope me-2"></i> {{ current_user.email }}</p>
-                    <p><i class="fas fa-calendar-alt me-2"></i> Joined: {{ current_user.created_at.strftime('%B %d, %Y') }}</p>
-                    <p><i class="fas fa-hand-holding-heart me-2"></i> Total Donated: ${{ "%.2f"|format(current_user.get_total_donated()) }}</p>
+                    <p><i class="fas fa-envelope me-2"></i> {{ user.email }}</p>
+                    <p><i class="fas fa-calendar-alt me-2"></i> Joined: {{ user.created_at|date:"F d, Y" }}</p>
+                    <p><i class="fas fa-hand-holding-heart me-2"></i> Total Donated: ₹{{ user.get_total_donated|floatformat:2 }}</p>
                 </div>
                 
-                {% if current_user.bio %}
+                {% if user.bio %}
                 <div class="mb-3">
                     <h5>About Me</h5>
-                    <p>{{ current_user.bio }}</p>
+                    <p>{{ user.bio }}</p>
                 </div>
                 {% endif %}
                 
@@ -35,26 +35,26 @@
                 </button>
                 
                 <div class="collapse mt-3" id="editProfileForm">
-                    <form method="POST" action="{{ url_for('profile') }}">
-                        {{ form.hidden_tag() }}
+                    <form method="POST" action="{% url 'accounts:profile' %}">
+                        {% csrf_token %}
                         
                         <div class="mb-3">
-                            {{ form.first_name.label(class="form-label") }}
-                            {{ form.first_name(class="form-control") }}
+                            <label for="{{ form.first_name.id_for_label }}" class="form-label">First Name</label>
+                            {{ form.first_name }}
                         </div>
                         
                         <div class="mb-3">
-                            {{ form.last_name.label(class="form-label") }}
-                            {{ form.last_name(class="form-control") }}
+                            <label for="{{ form.last_name.id_for_label }}" class="form-label">Last Name</label>
+                            {{ form.last_name }}
                         </div>
                         
                         <div class="mb-3">
-                            {{ form.bio.label(class="form-label") }}
-                            {{ form.bio(class="form-control", rows=4) }}
+                            <label for="{{ form.bio.id_for_label }}" class="form-label">About Me</label>
+                            {{ form.bio }}
                         </div>
                         
                         <div class="d-grid">
-                            {{ form.submit(class="btn btn-primary") }}
+                            <button type="submit" class="btn btn-primary">Update Profile</button>
                         </div>
                     </form>
                 </div>
@@ -86,25 +86,25 @@
                             {% for campaign in user_campaigns %}
                             <tr>
                                 <td>{{ campaign.title }}</td>
-                                <td>₹{{ "%.2f"|format(campaign.goal_amount) }}</td>
+                                <td>₹{{ campaign.goal_amount|floatformat:2 }}</td>
                                 <td>
                                     <div class="progress" style="height: 8px;">
-                                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ campaign.progress() }}%;" 
-                                             aria-valuenow="{{ campaign.progress() }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ campaign.progress }}%;" 
+                                             aria-valuenow="{{ campaign.progress }}" aria-valuemin="0" aria-valuemax="100"></div>
                                     </div>
-                                    <small>{{ campaign.progress() }}%</small>
+                                    <small>{{ campaign.progress }}%</small>
                                 </td>
                                 <td>
                                     {% if not campaign.is_approved %}
                                     <span class="badge bg-warning">Pending</span>
-                                    {% elif campaign.is_ended() %}
+                                    {% elif campaign.is_ended %}
                                     <span class="badge bg-secondary">Ended</span>
                                     {% else %}
                                     <span class="badge bg-success">Active</span>
                                     {% endif %}
                                 </td>
                                 <td>
-                                    <a href="{{ url_for('campaign_detail', id=campaign.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                                    <a href="{% url 'campaigns:detail' campaign.id %}" class="btn btn-sm btn-outline-primary">View</a>
                                 </td>
                             </tr>
                             {% endfor %}
@@ -114,7 +114,7 @@
                 {% else %}
                 <div class="text-center py-4">
                     <p class="mb-3">You haven't created any campaigns yet.</p>
-                    <a href="{{ url_for('create_campaign') }}" class="btn btn-primary">Start a Campaign</a>
+                    <a href="{% url 'campaigns:create' %}" class="btn btn-primary">Start a Campaign</a>
                 </div>
                 {% endif %}
             </div>
@@ -141,10 +141,10 @@
                             {% for donation in user_donations %}
                             <tr>
                                 <td>{{ donation.campaign.title }}</td>
-                                <td>₹{{ "%.2f"|format(donation.amount) }}</td>
-                                <td>{{ donation.created_at.strftime('%b %d, %Y') }}</td>
+                                <td>₹{{ donation.amount|floatformat:2 }}</td>
+                                <td>{{ donation.created_at|date:"M d, Y" }}</td>
                                 <td>
-                                    <a href="{{ url_for('campaign_detail', id=donation.campaign.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                                    <a href="{% url 'campaigns:detail' donation.campaign.id %}" class="btn btn-sm btn-outline-primary">View</a>
                                 </td>
                             </tr>
                             {% endfor %}
@@ -154,7 +154,7 @@
                 {% else %}
                 <div class="text-center py-4">
                     <p class="mb-3">You haven't made any donations yet.</p>
-                    <a href="{{ url_for('campaigns') }}" class="btn btn-primary">Browse Campaigns</a>
+                    <a href="{% url 'campaigns:list' %}" class="btn btn-primary">Browse Campaigns</a>
                 </div>
                 {% endif %}
             </div>

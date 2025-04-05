@@ -69,18 +69,18 @@ def profile_view(request):
         if form.is_valid():
             form.save()
             messages.success(request, 'Your profile has been updated.')
-            return redirect('profile')
+            return redirect('accounts:profile')
     else:
         form = ProfileForm(instance=request.user)
     
-    # Get user donations
-    donations = request.user.donations.all().order_by('-created_at')
-    campaigns = request.user.campaigns.all().order_by('-created_at')
+    # Get user donations and campaigns
+    user_donations = request.user.donations.all().order_by('-created_at')
+    user_campaigns = request.user.campaigns.all().order_by('-created_at')
     
     return render(request, 'profile.html', {
         'form': form,
-        'donations': donations,
-        'campaigns': campaigns,
+        'user_donations': user_donations,
+        'user_campaigns': user_campaigns,
         'title': 'My Profile'
     })
 

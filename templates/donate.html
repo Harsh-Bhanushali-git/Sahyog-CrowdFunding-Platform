@@ -44,8 +44,8 @@
                 
                 <hr>
                 
-                <form method="POST" action="{{ url_for('donate', id=campaign.id) }}">
-                    {{ form.hidden_tag() }}
+                <form method="POST" action="{% url 'donations:donate' campaign.id %}">
+                    {% csrf_token %}
                     
                     <h4 class="mb-3">Donation Information</h4>
                     
@@ -67,39 +67,35 @@
                         </div>
                         
                         <div class="mt-3">
-                            {{ form.amount.label(class="form-label") }}
+                            <label for="id_amount" class="form-label">Donation Amount (₹)</label>
+                            {{ form.amount }}
                             {% if form.amount.errors %}
-                                {{ form.amount(class="form-control is-invalid") }}
                                 <div class="invalid-feedback">
                                     {% for error in form.amount.errors %}
                                         {{ error }}
                                     {% endfor %}
                                 </div>
-                            {% else %}
-                                {{ form.amount(class="form-control") }}
                             {% endif %}
                             <div class="form-text">Enter a custom amount (minimum ₹100).</div>
                         </div>
                     </div>
                     
                     <div class="mb-3">
-                        {{ form.comment.label(class="form-label") }}
+                        <label for="id_comment" class="form-label">Leave a Comment (Optional)</label>
+                        {{ form.comment }}
                         {% if form.comment.errors %}
-                            {{ form.comment(class="form-control is-invalid", rows=3) }}
                             <div class="invalid-feedback">
                                 {% for error in form.comment.errors %}
                                     {{ error }}
                                 {% endfor %}
                             </div>
-                        {% else %}
-                            {{ form.comment(class="form-control", rows=3) }}
                         {% endif %}
                         <div class="form-text">Leave a message for the campaign organizer and other supporters (optional).</div>
                     </div>
                     
                     <div class="mb-4 form-check">
-                        {{ form.anonymous(class="form-check-input") }}
-                        {{ form.anonymous.label(class="form-check-label") }}
+                        {{ form.anonymous }}
+                        <label for="id_anonymous" class="form-check-label">Make this donation anonymous</label>
                         <div class="form-text">If checked, your name will not be publicly displayed.</div>
                     </div>
                     
@@ -122,7 +118,7 @@
                     </div>
                     
                     <div class="d-grid">
-                        {{ form.submit(class="btn btn-success btn-lg", value="Proceed to Payment") }}
+                        <button type="submit" class="btn btn-success btn-lg">Proceed to Payment</button>
                     </div>
                 </form>
             </div>
@@ -137,7 +133,7 @@
     document.querySelectorAll('.donation-amount').forEach(button => {
         button.addEventListener('click', function() {
             // Set the amount in the input field
-            document.getElementById('amount').value = this.getAttribute('data-amount');
+            document.getElementById('id_amount').value = this.getAttribute('data-amount');
             
             // Update active state
             document.querySelectorAll('.donation-amount').forEach(btn => {
