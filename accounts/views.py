@@ -48,12 +48,17 @@ def register_view(request):
         return redirect('index')
     
     if request.method == 'POST':
+        print("Received POST request to register_view")
         form = RegistrationForm(request.POST)
         if form.is_valid():
+            print("Form is valid, creating user")
             user = form.save()
             login(request, user)
             messages.success(request, 'Account created successfully! Welcome to Sahyog.')
             return redirect('index')
+        else:
+            print("Form validation errors:", form.errors)
+            print("Form non-field errors:", form.non_field_errors())
     else:
         form = RegistrationForm()
     
