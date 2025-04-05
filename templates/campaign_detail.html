@@ -61,8 +61,8 @@
         <div class="card mb-4">
             <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                 <h4 class="mb-0"><i class="fas fa-bell me-2"></i>Campaign Updates</h4>
-                {% if current_user.is_authenticated and (current_user.id == campaign.user_id or current_user.is_admin) %}
-                <a href="{{ url_for('add_update', id=campaign.id) }}" class="btn btn-sm btn-light">
+                {% if user.is_authenticated and user == campaign.user or user.is_admin %}
+                <a href="{% url 'campaigns:add_update' campaign.id %}" class="btn btn-sm btn-light">
                     <i class="fas fa-plus me-1"></i> Post Update
                 </a>
                 {% endif %}
@@ -74,7 +74,7 @@
                     <div class="card mb-3 update-card">
                         <div class="card-body">
                             <h5 class="card-title">{{ update.title }}</h5>
-                            <p class="text-muted small">{{ update.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                            <p class="text-muted small">{{ update.created_at|date:"F d, Y \a\t g:i A" }}</p>
                             <div class="card-text">{{ update.content|safe }}</div>
                         </div>
                     </div>
@@ -94,35 +94,35 @@
             <div class="card-body">
                 <!-- Progress -->
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h3 class="text-primary">₹{{ "%.2f"|format(campaign.current_amount) }}</h3>
-                    <span class="text-muted">raised of ₹{{ "%.2f"|format(campaign.goal_amount) }} goal</span>
+                    <h3 class="text-primary">₹{{ campaign.current_amount|floatformat:2 }}</h3>
+                    <span class="text-muted">raised of ₹{{ campaign.goal_amount|floatformat:2 }} goal</span>
                 </div>
                 <div class="progress mb-3" style="height: 10px;">
-                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ campaign.progress() }}%;" 
-                         aria-valuenow="{{ campaign.progress() }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ campaign.progress }}%;" 
+                         aria-valuenow="{{ campaign.progress }}" aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
                 
                 <!-- Stats -->
                 <div class="row text-center">
                     <div class="col">
-                        <h5>{{ campaign.donor_count() }}</h5>
+                        <h5>{{ campaign.donor_count }}</h5>
                         <p class="text-muted mb-0">Donors</p>
                     </div>
                     <div class="col">
-                        <h5>{{ campaign.days_remaining() }}</h5>
+                        <h5>{{ campaign.days_remaining }}</h5>
                         <p class="text-muted mb-0">Days Left</p>
                     </div>
                     <div class="col">
-                        <h5>{{ campaign.progress() }}%</h5>
+                        <h5>{{ campaign.progress }}%</h5>
                         <p class="text-muted mb-0">Funded</p>
                     </div>
                 </div>
                 
                 <!-- Donation Button -->
                 <div class="mt-4">
-                    {% if campaign.is_approved and not campaign.is_ended() %}
-                    <a href="{{ url_for('donate', id=campaign.id) }}" class="btn btn-success w-100 btn-lg">Donate Now</a>
-                    {% elif campaign.is_ended() %}
+                    {% if campaign.is_approved and not campaign.is_ended %}
+                    <a href="{% url 'donations:donate' campaign.id %}" class="btn btn-success w-100 btn-lg">Donate Now</a>
+                    {% elif campaign.is_ended %}
                     <button class="btn btn-secondary w-100 btn-lg" disabled>Campaign Ended</button>
                     {% else %}
                     <button class="btn btn-secondary w-100 btn-lg" disabled>Campaign Pending Approval</button>
@@ -179,7 +179,7 @@
                             {% if donor.anonymous %}
                             <i class="fas fa-user-secret"></i>
                             {% else %}
-                            {{ donor.user.username[0]|upper }}
+                            {{ donor.user.username.0|upper }}
                             {% endif %}
                         </div>
                         <div>
