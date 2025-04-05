@@ -51,7 +51,7 @@
         <div class="card h-100">
             <div class="card-body">
                 <div class="d-flex align-items-center mb-3">
-                    <span class="badge bg-{{ 'success' if campaign.category == 'community' else 'info' if campaign.category == 'children' else 'warning' if campaign.category == 'emergency' else 'secondary' }} me-2">{{ campaign.category|title }}</span>
+                    <span class="badge {% if campaign.category == 'community' %}bg-success{% elif campaign.category == 'children' %}bg-info{% elif campaign.category == 'emergency' %}bg-warning{% else %}bg-secondary{% endif %} me-2">{{ campaign.category|title }}</span>
                     <small class="text-muted">{{ campaign.days_remaining }} days left</small>
                 </div>
                 <h5 class="card-title">{{ campaign.title }}</h5>
