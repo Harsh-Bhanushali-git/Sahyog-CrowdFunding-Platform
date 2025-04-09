@@ -42,7 +42,7 @@
         
         <!-- Campaign Category and Location -->
         <div class="d-flex align-items-center mb-4">
-            <span class="badge bg-{{ 'success' if campaign.category == 'community' else 'info' if campaign.category == 'children' else 'warning' if campaign.category == 'emergency' else 'secondary' }} me-3">{{ campaign.category|capitalize }}</span>
+            <span class="badge bg-{% if campaign.category == 'community' %}success{% elif campaign.category == 'children' %}info{% elif campaign.category == 'emergency' %}warning{% else %}secondary{% endif %} me-3">{{ campaign.category|title }}</span>
             <span class="text-muted"><i class="fas fa-map-marker-alt me-1"></i> {{ campaign.location }}</span>
         </div>
         
