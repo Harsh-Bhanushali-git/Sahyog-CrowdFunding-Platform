@@ -2,9 +2,9 @@
 
 /* Core styling overrides */
 :root {
-    --bs-primary: #0d6efd; /* Default bootstrap blue */
+    --bs-primary: #0d6efd;
     --bs-primary-rgb: 13, 110, 253;
-    --bs-secondary: #6c757d; /* Default bootstrap gray */
+    --bs-secondary: #6c757d;
     --bs-secondary-rgb: 108, 117, 125;
 }
 
@@ -34,6 +34,7 @@
 /* Campaign card enhancements */
 .card {
     transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    border-radius: 8px;
 }
 
 .card:hover {
@@ -147,6 +148,7 @@
     color: #ffffff;
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
     margin-bottom: 0.5rem;
+    word-break: break-word;
 }
 
 .impact-label {
@@ -174,20 +176,6 @@
 .social-links a:hover {
     background-color: var(--bs-primary);
     color: #fff;
-}
-
-/* Additional card styling */
-.card {
-    border-radius: 8px;
-}
-
-.btn-success {
-    background-color: #198754;
-    border-color: #198754;
-}
-
-.progress-bar.bg-success {
-    background-color: #198754;
 }
 
 /* How It Works section styling */
@@ -233,13 +221,172 @@
     color: var(--bs-primary);
 }
 
-/* Responsive fixes */
-@media (max-width: 768px) {
-    .display-4 {
-        font-size: 2.5rem;
+/* ============================================
+   RESPONSIVE / MOBILE MEDIA QUERIES
+   ============================================ */
+
+/* Large tablets and below (< 992px) */
+@media (max-width: 991.98px) {
+    .stat-card .icon {
+        font-size: 3rem;
+        right: 12px;
     }
-    
+
+    .impact-card {
+        padding: 1rem;
+    }
+}
+
+/* Tablets and below (< 768px) */
+@media (max-width: 767.98px) {
+    /* Hero section */
+    .hero-section {
+        padding: 40px 0 !important;
+        margin-bottom: 1.5rem !important;
+    }
+
+    .hero-content {
+        padding: 1.5rem !important;
+    }
+
+    .hero-title {
+        font-size: 1.9rem !important;
+    }
+
+    /* Display headings */
+    .display-4 {
+        font-size: 2rem;
+    }
+
     .display-1 {
-        font-size: 4rem;
+        font-size: 3rem;
+    }
+
+    /* Impact numbers — keep them from overflowing */
+    .impact-number {
+        font-size: 2rem !important;
+    }
+
+    .impact-label {
+        font-size: 0.95rem;
+    }
+
+    .impact-card {
+        padding: 0.75rem 0.5rem;
+    }
+
+    .impact-section {
+        padding-top: 2.5rem !important;
+        padding-bottom: 2.5rem !important;
+    }
+
+    /* Section spacing */
+    .my-5 {
+        margin-top: 2rem !important;
+        margin-bottom: 2rem !important;
+    }
+
+    .py-5 {
+        padding-top: 2rem !important;
+        padding-bottom: 2rem !important;
+    }
+
+    /* Campaign cards — disable hover lift on touch */
+    .card:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    /* Filter form: stack Apply button full-width */
+    .filter-apply-btn {
+        margin-top: 0.5rem;
+    }
+
+    /* Navbar brand */
+    .navbar-brand {
+        font-size: 1.1rem;
+    }
+
+    /* Footer columns center-align on mobile */
+    .footer .col-md-4 {
+        text-align: center;
+    }
+
+    .footer .social-links {
+        justify-content: center;
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    /* Campaign detail page — ensure sidebar goes below on mobile */
+    .campaign-sidebar {
+        margin-top: 1.5rem;
+    }
+
+    /* Form inputs full width */
+    .form-control,
+    .form-select {
+        font-size: 16px; /* prevent iOS zoom on focus */
+    }
+
+    /* Button sizing on mobile */
+    .btn-lg {
+        padding: 0.6rem 1.2rem;
+        font-size: 1rem;
+    }
+
+    /* Stat card icon hidden on small screens to avoid overflow */
+    .stat-card .icon {
+        display: none;
+    }
+}
+
+/* Small phones (< 576px) */
+@media (max-width: 575.98px) {
+    /* Extra reduced headings */
+    .display-4 {
+        font-size: 1.7rem;
+    }
+
+    .hero-title {
+        font-size: 1.6rem !important;
+    }
+
+    .impact-number {
+        font-size: 1.75rem !important;
+    }
+
+    /* Tighter section padding */
+    .hero-section {
+        padding: 28px 0 !important;
+    }
+
+    /* Full-width primary buttons in hero */
+    .btn-hero {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Stack donation amount buttons */
+    .donation-amounts .btn {
+        width: 100%;
+        margin-bottom: 0.4rem;
+    }
+
+    /* Table overflow on small screens */
+    .table-responsive-xs {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Reduce card body padding */
+    .card-body {
+        padding: 1rem;
+    }
+
+    /* Pagination — smaller buttons */
+    .page-link {
+        padding: 0.3rem 0.5rem;
+        font-size: 0.85rem;
     }
 }

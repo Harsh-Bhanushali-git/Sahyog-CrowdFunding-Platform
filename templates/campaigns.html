@@ -19,7 +19,7 @@
 <div class="card mb-4">
     <div class="card-body">
         <form method="GET" action="{% url 'campaigns:list' %}" class="row g-3">
-            <div class="col-md-5">
+            <div class="col-12 col-sm-5">
                 <label for="category" class="form-label">Category</label>
                 <select name="category" id="category" class="form-select">
                     <option value="">All Categories</option>
@@ -28,7 +28,7 @@
                     {% endfor %}
                 </select>
             </div>
-            <div class="col-md-5">
+            <div class="col-12 col-sm-5">
                 <label for="sort" class="form-label">Sort By</label>
                 <select name="sort" id="sort" class="form-select">
                     <option value="recent" {% if current_sort == 'recent' %}selected{% endif %}>Most Recent</option>
@@ -36,8 +36,8 @@
                     <option value="ending_soon" {% if current_sort == 'ending_soon' %}selected{% endif %}>Ending Soon</option>
                 </select>
             </div>
-            <div class="col-md-2 d-flex align-items-end">
-                <button type="submit" class="btn btn-primary w-100">Apply</button>
+            <div class="col-12 col-sm-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100 filter-apply-btn">Apply</button>
             </div>
         </form>
     </div>
