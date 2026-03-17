@@ -5,8 +5,6 @@ services:
     buildCommand: "./build.sh"
     startCommand: "gunicorn sahyog.wsgi:application"
     envVars:
-      - key: DATABASE_URL
-        sync: false
       - key: DJANGO_SECRET_KEY
         generateValue: true
       - key: PYTHON_VERSION
